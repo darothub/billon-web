@@ -250,6 +250,14 @@ export default function InvoiceDetailPage() {
               </button>
             </>
           )}
+
+          {/* Duplicate — available in every status: copies this invoice into a new editable draft */}
+          <Link
+            href={`/invoices/new?from=${id}`}
+            className="px-3 py-1.5 border border-slate-200 text-slate-700 text-sm rounded-md hover:bg-slate-50"
+          >
+            Duplicate
+          </Link>
         </div>
 
         {/* Invoice details */}
