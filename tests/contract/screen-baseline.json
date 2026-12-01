@@ -1,6 +1,6 @@
 {
-  "note": "The screens as they stood before the move to a Next.js server half. Every file listed here reads a reply from the API. The promise is that none of them had to change, so this file is the record of what 'unchanged' means. Once the move has landed and been signed off, move baselineRef forward to that commit \u2014 do not delete the check. Moved forward to e60ba82, the commit that landed the move to a Next.js server half.",
-  "baselineRef": "e60ba82",
+  "note": "The screens as they stood before the move to a Next.js server half. Every file listed here reads a reply from the API. The migration promise (no screen had to change for the backend merge) landed at e60ba82 and has been signed off, so the pin is now retired: baselineRef is advanced to 8b4347b, which adds the duplicate-invoice feature (a new useQuery in invoices/new.tsx and a Duplicate link in invoices/[id]/index.tsx) — the first deliberate screen change since the move. The check is kept, not deleted: it now guards against unintended screen drift from this new baseline, and the idiom half (screens still unwrap res.data.data and read the page keys by name) keeps running regardless. Advance baselineRef again, with a note, whenever later work deliberately changes a reply-reading screen.",
+  "baselineRef": "8b4347b",
   "recordedOn": "2026-11-06",
   "deliberatelyChanged": [
     "src/lib/api.ts"
