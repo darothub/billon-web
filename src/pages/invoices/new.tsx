@@ -131,6 +131,7 @@ export default function NewInvoicePage() {
 
   const buildBody = (): CreateInvoiceRequest => ({
     clientId: parseInt(form.clientId),
+    duplicateFromId: duplicateFromId ? sourceInvoice?.id : undefined,
     invoiceNumber: invoiceNumberEditedRef.current
       ? form.invoiceNumber.trim() || undefined
       : undefined,
@@ -151,6 +152,10 @@ export default function NewInvoicePage() {
   })
 
   const validate = (): boolean => {
+    if (!router.isReady || (duplicateFromId && !sourceInvoice)) {
+      setBannerError('The source invoice is not available yet. Wait for it to load, or go back and try again.')
+      return false
+    }
     if (!form.clientId) { setBannerError('Please select a client'); return false }
     if (lineItems.length === 0) { setBannerError('Add at least one line item'); return false }
     return true

@@ -28,7 +28,9 @@ const ref = process.env.BILLON_SCREEN_BASELINE ?? baseline.baselineRef
 // Files with a reviewed edit are held to a narrower rule below: they may differ from
 // the baseline, but not on any line that reads a reply. Every other file must be exact.
 const reviewed = Object.keys(baseline.reviewedEdits)
-const strictFiles = baseline.replyReadingFiles.filter((f) => !reviewed.includes(f))
+const strictFiles = baseline.replyReadingFiles.filter(
+  (f) => !reviewed.includes(f) && !baseline.newReplyReadingFiles.includes(f)
+)
 const READS_A_REPLY =
   /\.data\b|\bres\b|\.then\(|useQuery|useMutation|queryFn|mutationFn|onSuccess|\bapi\./
 

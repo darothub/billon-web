@@ -18,13 +18,14 @@ import { join, relative } from 'node:path'
  * pairs; several pages call the same address (four read /users/me, three read one
  * invoice, three list /clients, three list /invoices, three fetch a PDF). The tests
  * below assert 36 and 24 and list all 24, and fail by name if a screen calls
- * anything else.
+ * anything else. The invoice calendar adds one call and one address, bringing
+ * the current totals to 37 and 25.
  */
 
 const ROOT = join(__dirname, '..', '..')
 const SRC = join(ROOT, 'src')
 
-/** The 24 addresses, ticked off one by one, each with the file that must answer it. */
+/** The 25 addresses, ticked off one by one, each with the file that must answer it. */
 const CHECKLIST: ReadonlyArray<{ method: string; path: string; handler: string }> = [
   { method: 'POST', path: '/auth/login', handler: 'src/pages/api/v1/auth/login.ts' },
   { method: 'POST', path: '/auth/register', handler: 'src/pages/api/v1/auth/register.ts' },
@@ -49,6 +50,7 @@ const CHECKLIST: ReadonlyArray<{ method: string; path: string; handler: string }
   { method: 'DELETE', path: '/clients/{id}', handler: 'src/pages/api/v1/clients/[id].ts' },
   { method: 'GET', path: '/invoices', handler: 'src/pages/api/v1/invoices/index.ts' },
   { method: 'POST', path: '/invoices', handler: 'src/pages/api/v1/invoices/index.ts' },
+  { method: 'GET', path: '/invoices/calendar', handler: 'src/pages/api/v1/invoices/calendar.ts' },
   { method: 'GET', path: '/invoices/{id}', handler: 'src/pages/api/v1/invoices/[id]/index.ts' },
   { method: 'PUT', path: '/invoices/{id}', handler: 'src/pages/api/v1/invoices/[id]/index.ts' },
   { method: 'DELETE', path: '/invoices/{id}', handler: 'src/pages/api/v1/invoices/[id]/index.ts' },
@@ -123,16 +125,16 @@ function normalise(site: CallSite): string {
 }
 
 describe('every request the screens make is answered inside this project', () => {
-  it('finds the 36 requests the screens make today', () => {
+  it('finds the 37 requests the screens make today', () => {
     const sites = callSites()
     expect(
       sites.length,
-      `expected 36 call sites, found ${sites.length}:\n` +
+      `expected 37 call sites, found ${sites.length}:\n` +
         sites.map((s) => `  ${s.method} ${s.path}  (${s.file})`).join('\n')
-    ).toBe(36)
+    ).toBe(37)
   })
 
-  it('those 36 requests are the 24 distinct addresses on the checklist, and no others', () => {
+  it('those 37 requests are the 25 distinct addresses on the checklist, and no others', () => {
     const derived = [...new Set(callSites().map(normalise))].sort()
     const checklist = [...new Set(CHECKLIST.map((c) => `${c.method} ${c.path}`))].sort()
 
@@ -145,7 +147,7 @@ describe('every request the screens make is answered inside this project', () =>
     expect(unused, `the checklist names an address no screen calls: ${unused.join(', ')}`).toEqual(
       []
     )
-    expect(derived).toHaveLength(24)
+    expect(derived).toHaveLength(25)
   })
 
   it.each(CHECKLIST)('$method $path is answered by $handler', ({ handler }) => {

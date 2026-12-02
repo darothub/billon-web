@@ -1,6 +1,6 @@
 import type { InvoiceDetail } from '@/lib/types'
 import { prisma } from '@/server/db/client'
-import { badRequest, unauthorised } from '@/server/http/errors'
+import { badRequest, notFound, unauthorised } from '@/server/http/errors'
 import { recordActivity } from '@/server/activity/log'
 import { parseDateOnly } from '@/server/util/format'
 import type { CreateInvoiceInput } from '@/server/validation/invoices'
@@ -16,7 +16,7 @@ import { money } from './recalculate'
  * refused invoice never burns an invoice number. Inside the transaction only two
  * things happen: the account's counter moves on, and the invoice is written — which
  * is what makes two invoices raised at the same instant impossible to give the same
- * number.
+ * number. The audit entry commits with the invoice.
  */
 
 export async function createInvoice(
@@ -49,6 +49,14 @@ export async function createInvoice(
 
   const created = await prisma.$transaction(
     async (tx) => {
+      if (input.duplicateFromId !== undefined) {
+        const source = await tx.invoice.findFirst({
+          where: { id: input.duplicateFromId, accountId },
+          select: { id: true },
+        })
+        if (!source) throw notFound('That invoice')
+      }
+
       const automaticNumber = await allocateInvoiceNumber(tx, accountId)
       const invoiceNumber = input.invoiceNumber?.trim() || automaticNumber
 
@@ -92,8 +100,10 @@ export async function createInvoice(
         accountId,
         subject: 'invoice',
         subjectId: invoice.id,
-        action: 'created',
-        detail: `raised as ${invoice.invoiceNumber}`,
+        action: input.duplicateFromId === undefined ? 'created' : 'duplicated',
+        detail: input.duplicateFromId === undefined
+          ? `raised as ${invoice.invoiceNumber}`
+          : `copied from invoice ${input.duplicateFromId} as ${invoice.invoiceNumber}`,
       }, tx)
       return invoice
     },

@@ -4,6 +4,7 @@ import {
   HomeIcon,
   UserGroupIcon,
   DocumentTextIcon,
+  CalendarDaysIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline'
 
@@ -11,6 +12,7 @@ const NAV_ITEMS = [
   { label: 'Dashboard', href: '/', icon: HomeIcon },
   { label: 'Clients', href: '/clients', icon: UserGroupIcon },
   { label: 'Invoices', href: '/invoices', icon: DocumentTextIcon },
+  { label: 'Calendar', href: '/calendar', icon: CalendarDaysIcon },
 ]
 
 const BOTTOM_ITEMS = [

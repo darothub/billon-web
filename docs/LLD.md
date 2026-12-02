@@ -17,6 +17,7 @@ All under `/api/v1`, all answered by a file under `src/pages/api/v1/`.
 | GET, POST | `/clients` | `clients/index.ts` |
 | GET, PUT, DELETE | `/clients/{id}` | `clients/[id].ts` |
 | GET, POST | `/invoices` | `invoices/index.ts` |
+| GET | `/invoices/calendar?year=YYYY&month=M` | `invoices/calendar.ts` |
 | GET, PUT, DELETE | `/invoices/{id}` | `invoices/[id]/index.ts` |
 | POST | `/invoices/{id}/send` | `invoices/[id]/send.ts` |
 | POST | `/invoices/{id}/mark-paid` | `invoices/[id]/mark-paid.ts` |
@@ -82,6 +83,22 @@ Ties round away from zero: 0.125 is 13p, not 12p. The rounding follows the invoi
 own currency, not the account's default — an invoice in yen has no fractional part.
 
 Totals arriving in a request are ignored. Only what is worked out here is saved.
+
+## Invoice calendar
+
+The Calendar shows twelve month totals for the selected year and a year-to-date
+total through today (UTC), using each saved invoice's current issue date and total.
+Drafts count, voided invoices do not, and totals are grouped by currency. Future
+issue dates appear in their month but do not enter the year-to-date total early.
+
+The chosen month shows activity by UTC day for invoices still on the account.
+Creation comes from `createdAt`; edits and status changes use the invoice audit
+log. When only a later `updatedAt` day is known, it is shown as **Modified**,
+not inferred to be an edit. Day entries link to the current invoice, not a
+historical snapshot. Older unlogged edits and deleted drafts are not shown.
+Saving a copy passes its owned `duplicateFromId` on `POST /invoices`, which
+records a duplicate event on the new draft in the same transaction. Earlier
+copies were saved as ordinary drafts and cannot be identified as duplicates.
 
 ## Invoice numbers
 
