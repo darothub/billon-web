@@ -27,6 +27,15 @@ export default defineConfig({
   },
   test: {
     root,
+    // A developer's .env must not change test behaviour: force mail off.
+    env: {
+      SMTP_HOST: '',
+      SMTP_PORT: '',
+      SMTP_USER: '',
+      SMTP_PASSWORD: '',
+      SMTP_FROM: '',
+      BILLON_SEND_EMAILS: 'false',
+    },
     // The database projects share one scratch schema. Keeping all project files
     // sequential avoids inter-file cleanup racing another test's request.
     fileParallelism: false,
