@@ -157,6 +157,7 @@ export interface AddLineItemRequest {
 
 export interface CreateInvoiceRequest {
   clientId: number
+  duplicateFromId?: number
   invoiceNumber?: string
   currency: string
   issueDate: string
@@ -165,6 +166,24 @@ export interface CreateInvoiceRequest {
   note?: string
   lineItems: AddLineItemRequest[]
   taxEntries?: TaxEntry[]
+}
+
+export type InvoiceCalendarActivity = 'created' | 'edited' | 'duplicated' | 'modified'
+
+export interface InvoiceCalendarEntry {
+  id: number
+  invoiceNumber: string
+  clientName: string
+  status: InvoiceStatus
+  currency: string
+  total: number
+  activities: InvoiceCalendarActivity[]
+}
+
+export interface InvoiceCalendarMonth {
+  monthlyTotals: Record<string, number>[]
+  yearToDateTotals: Record<string, number>
+  days: Record<string, InvoiceCalendarEntry[]>
 }
 
 export interface UpdateInvoiceRequest {

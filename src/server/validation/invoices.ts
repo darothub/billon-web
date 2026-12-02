@@ -43,6 +43,7 @@ export const createInvoiceSchema = z
       .int('Choose a client for this invoice.')
       .positive('Choose a client for this invoice.'),
     invoiceNumber: z.string().trim().max(60, 'That invoice number is too long.').optional(),
+    duplicateFromId: z.number().int().positive().max(2_147_483_647).optional(),
     currency: currencyField,
     issueDate: dateField('issue date'),
     dueDate: dateField('due date'),

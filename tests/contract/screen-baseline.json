@@ -19,9 +19,13 @@
     "src/pages/invoices/index.tsx",
     "src/pages/invoices/new.tsx",
     "src/pages/invoices/[id]/index.tsx",
-    "src/pages/invoices/[id]/edit.tsx"
+    "src/pages/invoices/[id]/edit.tsx",
+    "src/pages/calendar.tsx"
   ],
-  "reviewedEdits": {},
+  "newReplyReadingFiles": ["src/pages/calendar.tsx"],
+  "reviewedEdits": {
+    "src/pages/invoices/new.tsx": "The create request identifies the source when saving a copy; reply handling is unchanged."
+  },
   "knownPreExistingEdits": [
     "src/components/layout/AppShell.tsx"
   ],
