@@ -22,6 +22,7 @@ export default function NewInvoicePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const preselectedClientId = router.query.clientId as string | undefined
+  const duplicateFromId = router.query.from as string | undefined
 
   const [form, setForm] = useState({
     clientId: preselectedClientId ?? '',
@@ -72,6 +73,61 @@ export default function NewInvoicePage() {
       setPaymentDetails(profile.paymentDetails ?? '')
     }
   }, [profile])
+
+  // When duplicating, load the source invoice and copy its details into the form.
+  const { data: sourceInvoice } = useQuery({
+    queryKey: ['invoices', duplicateFromId],
+    queryFn: () =>
+      api.get<ApiResponse<InvoiceDetail>>(`/invoices/${duplicateFromId}`).then((res) => res.data.data!),
+    enabled: !!duplicateFromId,
+    retry: false,
+  })
+
+  // Copy the source invoice into the form exactly once. The invoice number is left to
+  // the usual suggestion so a fresh one is allocated; dates reset to today while the
+  // original payment term (days between issue and due) is preserved.
+  const duplicateInitRef = useRef(false)
+  useEffect(() => {
+    if (!sourceInvoice || duplicateInitRef.current) return
+    duplicateInitRef.current = true
+
+    const DAY = 86_400_000
+    const today = new Date().toISOString().slice(0, 10)
+    const termDays = Math.max(
+      0,
+      Math.round(
+        (new Date(sourceInvoice.dueDate).getTime() - new Date(sourceInvoice.issueDate).getTime()) / DAY
+      )
+    )
+    const dueDate = new Date(Date.now() + termDays * DAY).toISOString().slice(0, 10)
+    const asPercent = (fraction: number) => String(Number((fraction * 100).toFixed(4)))
+
+    setForm((f) => ({
+      ...f,
+      clientId: String(sourceInvoice.client.id),
+      currency: sourceInvoice.currency,
+      taxLabel: sourceInvoice.taxLabel ?? '',
+      note: sourceInvoice.note ?? '',
+      issueDate: today,
+      dueDate,
+    }))
+    setLineItems(
+      sourceInvoice.lineItems.map((line) => ({
+        localId: Math.random().toString(36).slice(2),
+        description: line.description,
+        quantity: String(line.quantity),
+        unitRate: String(line.unitRate),
+        taxRate: line.taxRate != null ? asPercent(line.taxRate) : '',
+      }))
+    )
+    setTaxEntries(
+      (sourceInvoice.taxEntries ?? []).map((entry) => ({
+        localId: Math.random().toString(36).slice(2),
+        label: entry.label,
+        rate: asPercent(entry.rate),
+      }))
+    )
+  }, [sourceInvoice])
 
   const buildBody = (): CreateInvoiceRequest => ({
     clientId: parseInt(form.clientId),
@@ -154,10 +210,15 @@ export default function NewInvoicePage() {
 
   return (
     <AppShell>
-      <Head><title>New Invoice — Billon</title></Head>
+      <Head><title>{duplicateFromId ? 'Duplicate Invoice' : 'New Invoice'} — Billon</title></Head>
       <div className="max-w-3xl">
-        <PageHeader title="New Invoice" backHref="/invoices" backLabel="Invoices" />
+        <PageHeader title={duplicateFromId ? 'Duplicate Invoice' : 'New Invoice'} backHref="/invoices" backLabel="Invoices" />
 
+        {duplicateFromId && sourceInvoice && (
+          <div className="bg-indigo-50 border border-indigo-200 text-indigo-700 text-sm px-4 py-3 rounded-md mb-4">
+            Copied from <span className="font-medium">{sourceInvoice.invoiceNumber}</span>. Review and change anything you need, then create the new invoice — it gets its own number and starts as a draft.
+          </div>
+        )}
         {bannerError && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-md mb-4">
             {bannerError}

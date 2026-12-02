@@ -11,12 +11,14 @@ import { join, relative } from 'node:path'
  * this file rather than quietly reaching an address nobody built.
  *
  * A note on counting. The switchover criterion was '32 requests, 22 distinct
- * addresses'. Since then the screens gained three calls: the app shell checks the
- * session with GET /users/me, and the forgot-password and reset-password pages add
- * two new addresses. That makes 35 call sites and 24 distinct method-and-address
- * pairs; several pages call the same address (four read /users/me, three list
- * /clients, three list /invoices, three fetch a PDF). The tests below assert 35
- * and 24 and list all 24, and fail by name if a screen calls anything else.
+ * addresses'. Since then the screens gained four calls: the app shell checks the
+ * session with GET /users/me, the forgot-password and reset-password pages add two
+ * new addresses, and the duplicate-invoice form reads its source with a third
+ * GET /invoices/{id}. That makes 36 call sites and 24 distinct method-and-address
+ * pairs; several pages call the same address (four read /users/me, three read one
+ * invoice, three list /clients, three list /invoices, three fetch a PDF). The tests
+ * below assert 36 and 24 and list all 24, and fail by name if a screen calls
+ * anything else.
  */
 
 const ROOT = join(__dirname, '..', '..')
@@ -121,16 +123,16 @@ function normalise(site: CallSite): string {
 }
 
 describe('every request the screens make is answered inside this project', () => {
-  it('finds the 35 requests the screens make today', () => {
+  it('finds the 36 requests the screens make today', () => {
     const sites = callSites()
     expect(
       sites.length,
-      `expected 35 call sites, found ${sites.length}:\n` +
+      `expected 36 call sites, found ${sites.length}:\n` +
         sites.map((s) => `  ${s.method} ${s.path}  (${s.file})`).join('\n')
-    ).toBe(35)
+    ).toBe(36)
   })
 
-  it('those 35 requests are the 24 distinct addresses on the checklist, and no others', () => {
+  it('those 36 requests are the 24 distinct addresses on the checklist, and no others', () => {
     const derived = [...new Set(callSites().map(normalise))].sort()
     const checklist = [...new Set(CHECKLIST.map((c) => `${c.method} ${c.path}`))].sort()
 
